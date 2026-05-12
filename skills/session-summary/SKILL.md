@@ -1,38 +1,52 @@
 ---
 name: session-summary
-description: Generate a Markdown KPI report for a Claude Code session — token usage, cost, turn count, tool usage breakdown, model mix, outcome signals, and an LLM-judged quality score. Use when the user asks for a session summary, cost breakdown, token report, tool-usage report, or anything resembling "how did this session go".
-argument-hint: "[session-id | current]"
+description: Generate a Markdown KPI report for a Claude Code session — token usage, cost, turn count, tool usage breakdown, model mix, outcome signals. Use when the user asks for a session summary, cost breakdown, token report, tool-usage report, or anything resembling "how did this session go". Pass --judge to additionally include an LLM-judged 0-5 goal-achievement score (small extra cost on Haiku).
+argument-hint: "[session-id | current] [--judge]"
 allowed-tools: Bash, Read, Agent
 ---
 
 # /session-summary
 
-Generate a Markdown KPI report for one Claude Code session, including an LLM-judged quality score from the `session-analyst` subagent.
+Generate a Markdown KPI report for one Claude Code session. **Default mode is free** — only the Python analyzer runs, no LLM calls. Pass `--judge` to also spawn the `session-analyst` subagent for a qualitative 0–5 score (runs on Haiku, costs roughly $0.01–$0.05 per typical session).
 
 ## Usage
 
-- `/session-summary` — summarise the **current** session (most recent transcript for `$PWD`).
+- `/session-summary` — current session, quantitative only (free).
 - `/session-summary current` — same as above, explicit.
-- `/session-summary <session-id>` — summarise a specific session id.
+- `/session-summary <session-id>` — a specific past session in `$PWD`.
+- `/session-summary <session-id|current> --judge` — also include the LLM-judged score.
 
-## What to do
+## Default flow (no `--judge` flag — FREE)
 
-1. **Resolve the target.** Treat the argument as `current` if empty.
-2. **Locate the transcript** so the subagent can read it:
+If the user did NOT pass `--judge`:
+
+1. Treat the first positional argument as the session target (default `current`).
+2. Run:
    ```bash
-   uv run --script "${CLAUDE_PLUGIN_ROOT}/scripts/analyze.py" --print-transcript "$ARG"
+   uv run --script "${CLAUDE_PLUGIN_ROOT}/scripts/analyze.py" --sidecar "<target>"
    ```
-3. **Spawn the `session-analyst` subagent** via the `Agent` tool, passing the resolved transcript path. The subagent returns a JSON object: `{"score": int, "rationale": str, "narrative": str}`.
-4. **Run analyze.py with the judge results plumbed in:**
+3. The script prints the path to a Markdown file. **Read it with the `Read` tool and show the full Markdown to the user.**
+
+That's it. No subagent. No LLM cost beyond the few hundred tokens to run this skill.
+
+## Judged flow (when `--judge` is passed)
+
+Only run this branch if the user explicitly included `--judge` in their arguments.
+
+1. Resolve the transcript path:
+   ```bash
+   uv run --script "${CLAUDE_PLUGIN_ROOT}/scripts/analyze.py" --print-transcript "<target>"
+   ```
+2. Spawn the **`session-analyst`** subagent via the `Agent` tool with that transcript path. The subagent is pinned to Haiku (`model: haiku` in its frontmatter), so cost is bounded regardless of the parent session's model. It returns a strict JSON object: `{"score": int, "rationale": str, "narrative": str}`.
+3. Run analyze.py with the judge fields:
    ```bash
    uv run --script "${CLAUDE_PLUGIN_ROOT}/scripts/analyze.py" \
        --sidecar \
-       --judge-score "$SCORE" \
-       --judge-narrative "$NARRATIVE" \
-       "$ARG"
+       --judge-score "<score>" \
+       --judge-narrative "<narrative>" \
+       "<target>"
    ```
-   The script writes Markdown to `./reports/<session-id>.md` and a sidecar JSON next to the transcript.
-5. **Read the resulting Markdown** with the `Read` tool and show it to the user.
+4. Read the resulting Markdown and show it to the user.
 
 ## Manifest-driven A/B tagging
 
@@ -44,5 +58,5 @@ for an A/B comparison, drop this file in your project root before running the ex
 
 - Requires `uv` (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
 - No third-party Python deps; stdlib only.
-- Cost figures derive from `scripts/pricing.json` and may differ slightly from Anthropic's billed totals — update that file when prices change.
-- The Stop hook auto-generates a report *without* a judge score (Python can't spawn subagents). The judged score only appears when you invoke `/session-summary` interactively.
+- Cost figures derive from `scripts/pricing.json` and may differ slightly from Anthropic's billed totals.
+- The Stop hook auto-emits a (quantitative-only) report at session end — same free path as the default flow.

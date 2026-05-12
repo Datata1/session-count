@@ -2,6 +2,7 @@
 name: session-analyst
 description: Read a Claude Code session transcript (JSONL) and emit a structured quality judgement — a 0-5 goal-achievement score and a one-paragraph narrative summary. Use when the user (or another skill, like /session-summary) needs a qualitative read on how a session went.
 tools: Read
+model: haiku
 ---
 
 # Session Analyst
