@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# uv / virtualenv
+.venv/
+# uv.lock IS committed — required for reproducible dev envs.
+
+# Claude Code local state (per-machine settings, not part of the plugin)
+.claude/
+
+# Generated reports (per-session output, not source)
+reports/
+
+# Per-machine A/B experiment tag (each developer/run sets their own)
+.session-count.json
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,9 @@
+{
+  "name": "session-count",
+  "description": "Per-session KPI Markdown reports and tool A/B comparisons for Claude Code. Auto-emits a report at Stop, or run /session-summary and /ab-report on demand.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Jan-David Wiederstein",
+    "email": "jdwiederstein01@gmail.com"
+  }
+}

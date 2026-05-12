@@ -1,0 +1,23 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "session-count",
+  "description": "session-count: KPI reports and tool A/B comparisons for Claude Code sessions.",
+  "owner": {
+    "name": "Jan-David Wiederstein",
+    "email": "jdwiederstein01@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "session-count",
+      "description": "Per-session KPI Markdown reports (cost, tokens, turns, tool usage, outcome) and tool A/B comparisons. Auto-emits at Stop; manual /session-summary and /ab-report slash commands.",
+      "author": {
+        "name": "Jan-David Wiederstein"
+      },
+      "category": "observability",
+      "source": {
+        "source": "local",
+        "path": "."
+      }
+    }
+  ]
+}

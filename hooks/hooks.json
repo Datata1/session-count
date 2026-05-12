@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --script ${CLAUDE_PLUGIN_ROOT}/scripts/on_stop.py",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
