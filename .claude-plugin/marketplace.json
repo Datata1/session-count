@@ -15,8 +15,9 @@
       },
       "category": "observability",
       "source": {
-        "source": "local",
-        "path": "."
+        "source": "github",
+        "repo": "Datata1/session-count",
+        "commit": "main"
       }
     }
   ]
