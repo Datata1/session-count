@@ -19,7 +19,7 @@ Prior art (`ccusage`, `claude-usage`, `Claude-Code-Usage-Monitor`) covers cost d
 ## Install
 
 ```bash
-claude plugin marketplace add https://github.com/<you>/session-count
+claude plugin marketplace add https://github.com/Datata1/session-count
 claude plugin install session-count
 ```
 
